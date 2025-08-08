@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import session from "express-session";
 import MemoryStore from "memorystore";
-import { employeeLogin, customerLogin, logout, getCurrentUser } from "./controllers/auth";
+import { employeeLogin, customerLogin, logout, getMe } from "./controllers/auth";
 import { getTickets, getTicketById } from "./controllers/tickets";
 import { submitContactForm, getApplicationLinks } from "./controllers/contact";
 
@@ -28,7 +28,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/employee-login", employeeLogin);
   app.post("/api/auth/customer-login", customerLogin);
   app.post("/api/auth/logout", logout);
-  app.get("/api/auth/me", getCurrentUser);
+  app.get("/api/auth/me", getMe);
 
   // Contact form
   app.post("/api/contact", submitContactForm);

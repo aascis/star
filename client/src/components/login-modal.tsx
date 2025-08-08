@@ -1,226 +1,199 @@
 import { useState } from "react";
-import { useLocation } from "wouter";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { employeeLoginSchema, customerLoginSchema, type EmployeeLogin, type CustomerLogin } from "@shared/schema";
-import { useEmployeeLogin, useCustomerLogin } from "@/lib/auth";
-import { useToast } from "@/hooks/use-toast";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-} from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AlertCircle, User, Users } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 interface LoginModalProps {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
+  isOpen: boolean;
+  onClose: () => void;
 }
 
-export default function LoginModal({ open, onOpenChange }: LoginModalProps) {
-  const [, setLocation] = useLocation();
+export default function LoginModal({ isOpen, onClose }: LoginModalProps) {
+  const [employeeForm, setEmployeeForm] = useState({ username: "", password: "" });
+  const [customerForm, setCustomerForm] = useState({ email: "", password: "" });
   const { toast } = useToast();
-  const employeeLogin = useEmployeeLogin();
-  const customerLogin = useCustomerLogin();
 
-  const employeeForm = useForm<EmployeeLogin>({
-    resolver: zodResolver(employeeLoginSchema),
-    defaultValues: {
-      username: "",
-      password: "",
-    },
-  });
-
-  const customerForm = useForm<CustomerLogin>({
-    resolver: zodResolver(customerLoginSchema),
-    defaultValues: {
-      email: "",
-      password: "",
-      rememberMe: false,
-    },
-  });
-
-  const onEmployeeSubmit = async (data: EmployeeLogin) => {
-    try {
-      const result = await employeeLogin.mutateAsync(data);
-      if (result.success) {
-        toast({
-          title: "Login successful",
-          description: `Welcome back, ${result.user.fullName}!`,
-        });
-        onOpenChange(false);
-        setLocation("/employee-dashboard");
-      }
-    } catch (error: any) {
+  const employeeLogin = useMutation({
+    mutationFn: (data: { username: string; password: string }) =>
+      apiRequest("/api/auth/employee-login", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      onClose();
       toast({
-        title: "Login failed",
+        title: "Login Successful",
+        description: "Welcome to your employee dashboard!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Login Failed",
         description: error.message || "Invalid credentials",
         variant: "destructive",
       });
-    }
+    },
+  });
+
+  const customerLogin = useMutation({
+    mutationFn: (data: { email: string; password: string }) =>
+      apiRequest("/api/auth/customer-login", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+      onClose();
+      toast({
+        title: "Login Successful",
+        description: "Welcome to your customer portal!",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Login Failed",
+        description: error.message || "Invalid credentials",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleEmployeeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    employeeLogin.mutate(employeeForm);
   };
 
-  const onCustomerSubmit = async (data: CustomerLogin) => {
-    try {
-      const result = await customerLogin.mutateAsync(data);
-      if (result.success) {
-        toast({
-          title: "Login successful",
-          description: `Welcome back, ${result.user.fullName}!`,
-        });
-        onOpenChange(false);
-        setLocation("/customer-dashboard");
-      }
-    } catch (error: any) {
-      toast({
-        title: "Login failed",
-        description: error.message || "Invalid credentials",
-        variant: "destructive",
-      });
-    }
+  const handleCustomerSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    customerLogin.mutate(customerForm);
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="text-center text-2xl font-bold">
+          <DialogTitle className="text-center text-xl font-bold">
             Login to STAR Solutions
           </DialogTitle>
         </DialogHeader>
-        
+
         <Tabs defaultValue="employee" className="w-full">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="employee" className="flex flex-col items-center gap-1 py-3">
-              <i className="fas fa-user-tie text-lg"></i>
-              <div className="text-xs">Employee</div>
-              <div className="text-xs text-muted-foreground">Active Directory</div>
+            <TabsTrigger value="employee" className="flex items-center gap-2">
+              <User className="h-4 w-4" />
+              Employee
             </TabsTrigger>
-            <TabsTrigger value="customer" className="flex flex-col items-center gap-1 py-3">
-              <i className="fas fa-user text-lg"></i>
-              <div className="text-xs">Customer</div>
-              <div className="text-xs text-muted-foreground">Zammad Account</div>
+            <TabsTrigger value="customer" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Customer
             </TabsTrigger>
           </TabsList>
-          
-          <TabsContent value="employee">
-            <Form {...employeeForm}>
-              <form onSubmit={employeeForm.handleSubmit(onEmployeeSubmit)} className="space-y-4">
-                <FormField
-                  control={employeeForm.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Username</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Enter your AD username" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+
+          <TabsContent value="employee" className="space-y-4 mt-6">
+            <div className="text-center text-sm text-gray-600 mb-6">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <User className="h-5 w-5 text-blue-600" />
+                <span className="font-medium">Employee</span>
+              </div>
+              <p>Active Directory</p>
+            </div>
+
+            <form onSubmit={handleEmployeeSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="username">Username</Label>
+                <Input
+                  id="username"
+                  type="text"
+                  placeholder="Enter your AD username"
+                  value={employeeForm.username}
+                  onChange={(e) =>
+                    setEmployeeForm({ ...employeeForm, username: e.target.value })
+                  }
+                  required
                 />
-                <FormField
-                  control={employeeForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" placeholder="Enter your password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="employee-password">Password</Label>
+                <Input
+                  id="employee-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={employeeForm.password}
+                  onChange={(e) =>
+                    setEmployeeForm({ ...employeeForm, password: e.target.value })
+                  }
+                  required
                 />
-                <Button 
-                  type="submit" 
-                  className="w-full gradient-bg text-white hover:opacity-90"
-                  disabled={employeeLogin.isPending}
-                >
-                  {employeeLogin.isPending ? "Logging in..." : "Login as Employee"}
-                </Button>
-              </form>
-            </Form>
+              </div>
+              <Button
+                type="submit"
+                className="w-full gradient-bg text-white"
+                disabled={employeeLogin.isPending}
+              >
+                {employeeLogin.isPending ? "Logging in..." : "Login as Employee"}
+              </Button>
+            </form>
           </TabsContent>
-          
-          <TabsContent value="customer">
-            <Form {...customerForm}>
-              <form onSubmit={customerForm.handleSubmit(onCustomerSubmit)} className="space-y-4">
-                <FormField
-                  control={customerForm.control}
-                  name="email"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input type="email" placeholder="Enter your email address" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+
+          <TabsContent value="customer" className="space-y-4 mt-6">
+            <div className="text-center text-sm text-gray-600 mb-6">
+              <div className="flex items-center justify-center gap-2 mb-2">
+                <Users className="h-5 w-5 text-purple-600" />
+                <span className="font-medium">Customer</span>
+              </div>
+              <p>Zammad Account</p>
+            </div>
+
+            <form onSubmit={handleCustomerSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="email">Email</Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email"
+                  value={customerForm.email}
+                  onChange={(e) =>
+                    setCustomerForm({ ...customerForm, email: e.target.value })
+                  }
+                  required
                 />
-                <FormField
-                  control={customerForm.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Password</FormLabel>
-                      <FormControl>
-                        <Input type="password" placeholder="Enter your password" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="customer-password">Password</Label>
+                <Input
+                  id="customer-password"
+                  type="password"
+                  placeholder="Enter your password"
+                  value={customerForm.password}
+                  onChange={(e) =>
+                    setCustomerForm({ ...customerForm, password: e.target.value })
+                  }
+                  required
                 />
-                <FormField
-                  control={customerForm.control}
-                  name="rememberMe"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel>Remember me</FormLabel>
-                      </div>
-                    </FormItem>
-                  )}
-                />
-                <Button 
-                  type="submit" 
-                  className="w-full gradient-bg text-white hover:opacity-90"
-                  disabled={customerLogin.isPending}
-                >
-                  {customerLogin.isPending ? "Logging in..." : "Login as Customer"}
-                </Button>
-              </form>
-            </Form>
+              </div>
+              <Button
+                type="submit"
+                className="w-full gradient-bg text-white"
+                disabled={customerLogin.isPending}
+              >
+                {customerLogin.isPending ? "Logging in..." : "Login as Customer"}
+              </Button>
+            </form>
           </TabsContent>
         </Tabs>
-        
-        <div className="text-center text-sm text-muted-foreground">
+
+        <div className="text-center text-sm text-gray-600 mt-4">
           Need help?{" "}
-          <button 
-            className="text-primary hover:underline"
-            onClick={() => {
-              onOpenChange(false);
-              document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-            }}
+          <button
+            onClick={onClose}
+            className="text-blue-600 hover:underline"
           >
             Contact Support
           </button>

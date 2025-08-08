@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAR Solutions - Enterprise Software Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'primary-orange': '#FF6B35',
+                    'primary-purple': '#8B5DFF',
+                    'accent-blue': '#3B82F6',
+                    'accent-teal': '#0D9488',
+                    'accent-yellow': '#F59E0B'
+                },
+                fontFamily: {
+                    'sans': ['Inter', 'system-ui', 'sans-serif']
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #FF6B35 0%, #8B5DFF 100%);
+        }
+        .rainbow-text {
+            background: linear-gradient(45deg, #FF6B35, #F59E0B, #0D9488, #3B82F6, #8B5DFF);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 300% 300%;
+            animation: rainbow-flow 3s ease-in-out infinite;
+        }
+        @keyframes rainbow-flow {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        .app-tile {
+            transition: all 0.3s ease;
+        }
+        .app-tile:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .floating-animation {
+            animation: float 6s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        .modal-backdrop {
+            backdrop-filter: blur(8px);
+        }
+        .star-icon {
+            color: #FF6B35;
+        }
+    </style>
+</head>
+<body class="font-sans bg-gray-50">
+
+    <!-- @COMPONENT: NavigationBar -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-star text-2xl star-icon"></i>
+                        <span class="text-2xl font-bold text-gray-900">STAR Solutions</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#home" class="text-gray-700 hover:text-primary-orange transition-colors">Home</a>
+                    <a href="#about" class="text-gray-700 hover:text-primary-orange transition-colors">About</a>
+                    <a href="#services" class="text-gray-700 hover:text-primary-orange transition-colors">Services</a>
+                    <a href="#contact" class="text-gray-700 hover:text-primary-orange transition-colors">Contact</a>
+                    <button 
+                        onclick="openLoginModal()" 
+                        class="gradient-bg text-white px-6 py-2 rounded-lg font-medium hover:opacity-90 transition-opacity"
+                        data-event="click:openLogin"
+                    >
+                        Login
+                    </button>
+                </div>
+                <button class="md:hidden" onclick="toggleMobileMenu()">
+                    <i class="fas fa-bars text-gray-700 text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+    <!-- @END_COMPONENT: NavigationBar -->
+
+    <!-- @COMPONENT: HeroSection -->
+    <section id="home" class="gradient-bg py-20 relative overflow-hidden">
+        <div class="absolute inset-0">
+            <div class="absolute top-20 left-10 w-32 h-32 bg-white/10 rounded-full floating-animation" style="animation-delay: 0s;"></div>
+            <div class="absolute top-40 right-20 w-24 h-24 bg-white/10 rounded-full floating-animation" style="animation-delay: 1s;"></div>
+            <div class="absolute bottom-20 left-1/3 w-20 h-20 bg-white/10 rounded-full floating-animation" style="animation-delay: 2s;"></div>
+        </div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+                <div class="text-white">
+                    <h1 class="text-5xl md:text-6xl font-bold leading-tight mb-6">
+                        Innovative 
+                        <span class="rainbow-text">Software Solutions</span>
+                        for Modern Business
+                    </h1>
+                    <p class="text-xl text-white/90 mb-8 leading-relaxed">
+                        Empowering organizations with cutting-edge technology, seamless integrations, and enterprise-grade security solutions.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4">
+                        <button 
+                            onclick="scrollToSection('contact')" 
+                            class="bg-white text-primary-orange px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+                            data-event="click:getStarted"
+                        >
+                            Get Started
+                        </button>
+                        <button 
+                            onclick="scrollToSection('about')" 
+                            class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-primary-orange transition-colors"
+                            data-event="click:learnMore"
+                        >
+                            Learn More
+                        </button>
+                    </div>
+                </div>
+                <div class="hidden lg:block">
+                    <!-- Modern dashboard mockup illustration -->
+                    <div class="bg-white/10 backdrop-blur-md rounded-2xl p-6 shadow-2xl">
+                        <div class="bg-white rounded-lg shadow-lg p-4">
+                            <div class="flex items-center space-x-2 mb-4">
+                                <div class="w-3 h-3 bg-red-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-yellow-500 rounded-full"></div>
+                                <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="h-4 bg-gradient-to-r from-primary-orange to-primary-purple rounded w-3/4"></div>
+                                <div class="grid grid-cols-3 gap-2">
+                                    <div class="h-16 bg-gray-100 rounded"></div>
+                                    <div class="h-16 bg-gray-100 rounded"></div>
+                                    <div class="h-16 bg-gray-100 rounded"></div>
+                                </div>
+                                <div class="h-2 bg-gray-100 rounded w-full"></div>
+                                <div class="h-2 bg-gray-100 rounded w-2/3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: HeroSection -->
+
+    <!-- @COMPONENT: AboutSection -->
+    <section id="about" class="py-20 bg-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Why Choose STAR Solutions?</h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    We deliver enterprise-grade software solutions with seamless Active Directory integration, 
+                    advanced ticketing systems, and role-based access control.
+                </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-shield-alt text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Enterprise Security</h3>
+                    <p class="text-gray-600">
+                        Active Directory integration with role-based access control and advanced security protocols.
+                    </p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-headset text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Advanced Ticketing</h3>
+                    <p class="text-gray-600">
+                        Seamless Zammad integration for comprehensive customer support and internal ticket management.
+                    </p>
+                </div>
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 gradient-bg rounded-full flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-cogs text-2xl text-white"></i>
+                    </div>
+                    <h3 class="text-xl font-semibold text-gray-900 mb-3">Custom Solutions</h3>
+                    <p class="text-gray-600">
+                        Tailored software solutions designed to meet your specific business requirements and workflows.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: AboutSection -->
+
+    <!-- @COMPONENT: ContactSection -->
+    <section id="contact" class="py-20 bg-gray-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold text-gray-900 mb-4">Get in Touch</h2>
+                <p class="text-xl text-gray-600">
+                    Ready to transform your business with our solutions? Contact us today.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
+                <!-- Contact Information -->
+                <div class="lg:col-span-1">
+                    <h3 class="text-2xl font-bold text-gray-900 mb-6">Contact Information</h3>
+                    
+                    <div class="space-y-6">
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-start">
+                                <i class="fas fa-map-marker-alt text-primary-orange text-xl mr-3 mt-1"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Our Office</h4>
+                                    <p class="text-gray-600 mt-1">
+                                        123 Tech Avenue<br />
+                                        Suite 456<br />
+                                        Vancouver, BC V6B 4Y8<br />
+                                        Canada
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-start">
+                                <i class="fas fa-phone text-primary-orange text-xl mr-3 mt-1"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Phone</h4>
+                                    <p class="text-gray-600 mt-1">
+                                        +1 (604) 555-1234<br />
+                                        Monday - Friday, 9am - 5pm PST
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <div class="flex items-start">
+                                <i class="fas fa-envelope text-primary-orange text-xl mr-3 mt-1"></i>
+                                <div>
+                                    <h4 class="font-medium text-gray-900">Email</h4>
+                                    <p class="text-gray-600 mt-1" data-mock="true">
+                                        info@starsolutions.ca<br />
+                                        support@starsolutions.ca
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Contact Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white p-8 rounded-lg shadow-sm">
+                        <h3 class="text-2xl font-bold text-gray-900 mb-6">Send Us a Message</h3>
+                        
+                        <form class="space-y-6" data-event="submit:handleContactSubmit">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
+                                    <input 
+                                        type="text" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent transition-colors" 
+                                        placeholder="John Doe"
+                                        data-bind="form.name"
+                                        data-mock="true"
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Email Address</label>
+                                    <input 
+                                        type="email" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent transition-colors" 
+                                        placeholder="john.doe@example.com"
+                                        data-bind="form.email"
+                                        data-mock="true"
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                                    <input 
+                                        type="tel" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent transition-colors" 
+                                        placeholder="+1 (555) 123-4567"
+                                        data-bind="form.phone"
+                                        data-mock="true"
+                                    />
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Company Name</label>
+                                    <input 
+                                        type="text" 
+                                        class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent transition-colors" 
+                                        placeholder="Acme Inc. (Optional)"
+                                        data-bind="form.company"
+                                        data-mock="true"
+                                    />
+                                </div>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Subject</label>
+                                <select class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent transition-colors" data-bind="form.subject">
+                                    <option value="">Select a subject</option>
+                                    <option value="general">General Inquiry</option>
+                                    <option value="sales">Sales Question</option>
+                                    <option value="support">Technical Support</option>
+                                    <option value="partnership">Partnership Opportunity</option>
+                                    <option value="careers">Careers</option>
+                                </select>
+                            </div>
+                            
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Message</label>
+                                <textarea
+                                    rows="6"
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent transition-colors"
+                                    placeholder="Please tell us about your project or inquiry..."
+                                    data-bind="form.message"
+                                    data-mock="true"
+                                ></textarea>
+                            </div>
+                            
+                            <button 
+                                type="submit" 
+                                class="w-full gradient-bg text-white py-3 px-6 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                                data-implementation="Should create Zammad ticket using zammadService.findOrCreateCustomer and assign to sales group"
+                            >
+                                Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: ContactSection -->
+
+    <!-- @COMPONENT: LoginModal -->
+    <div id="loginModal" class="fixed inset-0 bg-black/50 modal-backdrop flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md mx-4">
+            <div class="p-8">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Login to STAR Solutions</h2>
+                    <button onclick="closeLoginModal()" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Login Type Selection -->
+                <div class="mb-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <button 
+                            onclick="setLoginType('employee')" 
+                            id="employeeTab"
+                            class="py-3 px-4 text-center rounded-lg border-2 border-gray-200 hover:border-primary-orange transition-colors"
+                            data-event="click:selectEmployeeLogin"
+                        >
+                            <i class="fas fa-user-tie text-2xl text-gray-600 mb-2"></i>
+                            <div class="font-medium text-gray-900">Employee</div>
+                            <div class="text-xs text-gray-500">Active Directory</div>
+                        </button>
+                        <button 
+                            onclick="setLoginType('customer')" 
+                            id="customerTab"
+                            class="py-3 px-4 text-center rounded-lg border-2 border-gray-200 hover:border-primary-orange transition-colors"
+                            data-event="click:selectCustomerLogin"
+                        >
+                            <i class="fas fa-user text-2xl text-gray-600 mb-2"></i>
+                            <div class="font-medium text-gray-900">Customer</div>
+                            <div class="text-xs text-gray-500">Zammad Account</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Employee Login Form -->
+                <div id="employeeForm" class="login-form">
+                    <form class="space-y-4" data-event="submit:handleEmployeeLogin">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                            <input 
+                                type="text" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent" 
+                                placeholder="Enter your AD username"
+                                data-bind="employeeLogin.username"
+                                data-mock="true"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input 
+                                type="password" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent" 
+                                placeholder="Enter your password"
+                                data-bind="employeeLogin.password"
+                                data-mock="true"
+                            />
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                            data-implementation="Should authenticate against Active Directory and redirect to employee dashboard"
+                        >
+                            Login as Employee
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Customer Login Form -->
+                <div id="customerForm" class="login-form hidden">
+                    <form class="space-y-4" data-event="submit:handleCustomerLogin">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                            <input 
+                                type="email" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent" 
+                                placeholder="Enter your email address"
+                                data-bind="customerLogin.email"
+                                data-mock="true"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                            <input 
+                                type="password" 
+                                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-orange focus:border-transparent" 
+                                placeholder="Enter your password"
+                                data-bind="customerLogin.password"
+                                data-mock="true"
+                            />
+                        </div>
+                        <div class="flex items-center">
+                            <input 
+                                type="checkbox" 
+                                id="rememberMe" 
+                                class="h-4 w-4 text-primary-orange focus:ring-primary-orange border-gray-300 rounded"
+                                data-bind="customerLogin.rememberMe"
+                            />
+                            <label for="rememberMe" class="ml-2 text-sm text-gray-600">Remember me</label>
+                        </div>
+                        <button 
+                            type="submit" 
+                            class="w-full gradient-bg text-white py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                            data-implementation="Should authenticate against Zammad users and redirect to customer dashboard or directly to Zammad"
+                        >
+                            Login as Customer
+                        </button>
+                    </form>
+                </div>
+
+                <div class="mt-6 text-center">
+                    <p class="text-sm text-gray-600">
+                        Need help? <a href="#contact" onclick="closeLoginModal(); scrollToSection('contact')" class="text-primary-orange hover:underline">Contact Support</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginModal -->
+
+    <!-- @COMPONENT: EmployeeDashboard [Hidden by default, shown after employee login] -->
+    <div id="employeeDashboard" class="min-h-screen bg-gray-50 hidden">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-2xl star-icon"></i>
+                            <div>
+                                <h1 class="text-xl font-bold text-gray-900">STAR Solutions</h1>
+                                <p class="text-sm text-gray-500">Enterprise Dashboard</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900" data-bind="user.displayName" data-mock="true">John Smith</p>
+                            <p class="text-xs text-gray-500" data-bind="user.department" data-mock="true">IT Department</p>
+                            <span class="inline-block px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded" data-bind="user.role" data-mock="true">
+                                sysadmin
+                            </span>
+                        </div>
+                        <button 
+                            onclick="logout()" 
+                            class="flex items-center space-x-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            data-event="click:handleLogout"
+                        >
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2" data-bind="user.displayName">
+                    Welcome back, John Smith
+                </h2>
+                <p class="text-gray-600">
+                    Access your enterprise applications based on your role permissions
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-8">
+                <!-- Applications Grid -->
+                <div class="xl:col-span-2">
+                    <h3 class="text-xl font-semibold text-gray-900 mb-6">Your Applications</h3>
+                    
+                    <!-- Security Applications -->
+                    <div class="mb-8">
+                        <h4 class="text-lg font-medium text-gray-700 mb-4">Security</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <!-- @MAP: securityApps.map(app => ( -->
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp" data-implementation="Should open app.url in new tab">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-shield-alt text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">FleetDM</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Mobile Device Management</p>
+                            </div>
+                            
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-eye text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">Wazuh</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Security Monitoring Platform</p>
+                            </div>
+                            <!-- @END_MAP -->
+                        </div>
+                    </div>
+
+                    <!-- DevOps Applications -->
+                    <div class="mb-8">
+                        <h4 class="text-lg font-medium text-gray-700 mb-4">Development & Operations</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-code-branch text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">Gitea</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Git Repository Hosting</p>
+                            </div>
+                            
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-cube text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">Portainer</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Docker Container Management</p>
+                            </div>
+
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-chart-line text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">Nagios</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Network Monitoring System</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Communication & Productivity -->
+                    <div>
+                        <h4 class="text-lg font-medium text-gray-700 mb-4">Communication & Productivity</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-envelope text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">Zimbra</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Email & Collaboration Platform</p>
+                            </div>
+                            
+                            <div class="app-tile bg-white p-6 rounded-lg shadow-sm border hover:border-primary-orange cursor-pointer" data-event="click:openApp">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="p-2 rounded-lg bg-gradient-to-r from-primary-orange/10 to-primary-purple/10">
+                                        <i class="fas fa-file-alt text-xl text-primary-orange"></i>
+                                    </div>
+                                    <h5 class="font-semibold text-gray-900" data-mock="true">OnlyOffice</h5>
+                                </div>
+                                <p class="text-sm text-gray-600" data-mock="true">Document Collaboration Suite</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zammad Tickets Panel -->
+                <div class="xl:col-span-1">
+                    <div class="bg-white rounded-lg shadow-sm border">
+                        <div class="p-6 border-b">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-lg font-semibold text-gray-900">Support Tickets</h3>
+                                <button 
+                                    onclick="refreshTickets()" 
+                                    class="text-primary-orange hover:text-primary-purple"
+                                    data-event="click:refreshTickets"
+                                >
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Zammad Iframe Placeholder -->
+                        <div class="p-4" style="height: 600px;">
+                            <!-- @FUNCTIONALITY: This should embed Zammad iframe for ticket viewing. Due to X-Frame-Options: SAMEORIGIN restrictions, consider using API-based custom interface -->
+                            <div class="h-full bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-500">
+                                <i class="fas fa-ticket-alt text-4xl mb-4"></i>
+                                <h4 class="text-lg font-medium mb-2">Zammad Integration</h4>
+                                <p class="text-sm text-center px-4">
+                                    Due to security restrictions, Zammad cannot be embedded directly. 
+                                    <a href="#" onclick="openZammadWindow()" class="text-primary-orange hover:underline">
+                                        Open Zammad in new window
+                                    </a>
+                                </p>
+                                
+                                <!-- Alternative: Show recent tickets using API -->
+                                <div class="mt-6 w-full space-y-3" data-implementation="Use zammadService.getTicketsByCustomer to fetch and display tickets">
+                                    <div class="bg-white p-3 rounded border border-gray-200" data-mock="true">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-medium">#12345</span>
+                                            <span class="text-xs px-2 py-1 bg-yellow-100 text-yellow-800 rounded">Open</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600">Server deployment issue</p>
+                                    </div>
+                                    
+                                    <div class="bg-white p-3 rounded border border-gray-200" data-mock="true">
+                                        <div class="flex items-center justify-between mb-1">
+                                            <span class="text-sm font-medium">#12344</span>
+                                            <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded">In Progress</span>
+                                        </div>
+                                        <p class="text-xs text-gray-600">Network configuration request</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: EmployeeDashboard -->
+
+    <!-- @COMPONENT: CustomerDashboard [Hidden by default, shown after customer login] -->
+    <div id="customerDashboard" class="min-h-screen bg-gray-50 hidden">
+        <!-- Header -->
+        <header class="bg-white border-b border-gray-200 sticky top-0 z-40">
+            <div class="max-w-7xl mx-auto px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-star text-2xl star-icon"></i>
+                            <div>
+                                <h1 class="text-xl font-bold text-gray-900">STAR Solutions</h1>
+                                <p class="text-sm text-gray-500">Customer Portal</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <div class="text-right">
+                            <p class="text-sm font-medium text-gray-900" data-bind="customer.displayName" data-mock="true">Jane Customer</p>
+                            <p class="text-xs text-gray-500" data-bind="customer.email" data-mock="true">jane@company.com</p>
+                            <span class="inline-block px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded">
+                                Customer
+                            </span>
+                        </div>
+                        <button 
+                            onclick="logout()" 
+                            class="flex items-center space-x-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+                            data-event="click:handleLogout"
+                        >
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-7xl mx-auto px-6 py-8">
+            <div class="mb-8">
+                <h2 class="text-3xl font-bold text-gray-900 mb-2" data-bind="customer.displayName">
+                    Welcome back, Jane Customer
+                </h2>
+                <p class="text-gray-600">
+                    View your support tickets and access the support portal
+                </p>
+            </div>
+
+            <div class="grid gap-8">
+                <!-- Support Portal Access -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <i class="fas fa-external-link-alt text-xl text-primary-orange"></i>
+                        <h3 class="text-xl font-semibold text-gray-900">Full Support Portal</h3>
+                    </div>
+                    <p class="text-gray-600 mb-6">
+                        Access the complete Zammad support portal to create new tickets and manage existing ones
+                    </p>
+                    <button 
+                        onclick="openZammadCustomerPortal()" 
+                        class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                        data-event="click:openZammadPortal"
+                        data-implementation="Should open Zammad customer portal in new window or redirect directly"
+                    >
+                        <i class="fas fa-external-link-alt mr-2"></i>
+                        Open Support Portal
+                    </button>
+                </div>
+
+                <!-- Recent Tickets -->
+                <div class="bg-white p-6 rounded-lg shadow-sm border">
+                    <div class="flex items-center space-x-3 mb-6">
+                        <i class="fas fa-ticket-alt text-xl text-primary-orange"></i>
+                        <h3 class="text-xl font-semibold text-gray-900">Your Recent Tickets</h3>
+                    </div>
+                    
+                    <!-- Tickets List -->
+                    <div class="space-y-4" data-implementation="Use getCustomerTickets() to fetch real ticket data">
+                        <!-- @MAP: customerTickets.map(ticket => ( -->
+                        <div class="border rounded-lg p-4 hover:bg-gray-50 transition-colors" data-mock="true">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-medium text-gray-900">#12346</h4>
+                                    <span class="px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded">
+                                        New
+                                    </span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <i class="fas fa-clock mr-1"></i>
+                                    <span>2 days ago</span>
+                                </div>
+                            </div>
+                            <h5 class="font-medium text-gray-900 mb-1">License renewal inquiry</h5>
+                            <p class="text-sm text-gray-600">Priority: Normal</p>
+                        </div>
+                        
+                        <div class="border rounded-lg p-4 hover:bg-gray-50 transition-colors" data-mock="true">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center space-x-2">
+                                    <h4 class="font-medium text-gray-900">#12343</h4>
+                                    <span class="px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded">
+                                        Closed
+                                    </span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500">
+                                    <i class="fas fa-clock mr-1"></i>
+                                    <span>1 week ago</span>
+                                </div>
+                            </div>
+                            <h5 class="font-medium text-gray-900 mb-1">Software installation support</h5>
+                            <p class="text-sm text-gray-600">Priority: High</p>
+                        </div>
+                        <!-- @END_MAP -->
+                    </div>
+
+                    <!-- No Tickets State -->
+                    <div class="text-center py-12 hidden" id="noTicketsState">
+                        <i class="fas fa-ticket-alt text-4xl text-gray-400 mb-4"></i>
+                        <h3 class="text-lg font-medium text-gray-900 mb-2">No tickets found</h3>
+                        <p class="text-gray-600 mb-4">You don't have any support tickets yet.</p>
+                        <button 
+                            onclick="openZammadCustomerPortal()" 
+                            class="gradient-bg text-white px-6 py-3 rounded-lg font-semibold hover:opacity-90 transition-opacity"
+                        >
+                            Create Your First Ticket
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    <!-- @END_COMPONENT: CustomerDashboard -->
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <div class="flex items-center justify-center space-x-2 mb-4">
+                    <i class="fas fa-star text-2xl star-icon"></i>
+                    <h3 class="text-2xl font-bold">STAR Solutions</h3>
+                </div>
+                <p class="text-gray-400 mb-6">Creating innovative software solutions that drive business success.</p>
+                <div class="flex justify-center space-x-6">
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-linkedin text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-twitter text-xl"></i>
+                    </a>
+                    <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                        <i class="fab fa-github text-xl"></i>
+                    </a>
+                </div>
+                <div class="mt-8 pt-8 border-t border-gray-800 text-sm text-gray-400">
+                    <p>&copy; 2024 STAR Solutions. All rights reserved.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript for interactivity -->
+    <script>
+    (function() {
+        // Current login type and user state
+        let currentLoginType = 'employee';
+        let currentUser = null;
+        let currentView = 'landing';
+
+        // Login Modal Functions
+        window.openLoginModal = function() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            setLoginType('employee'); // Default to employee
+        };
+
+        window.closeLoginModal = function() {
+            document.getElementById('loginModal').classList.add('hidden');
+        };
+
+        window.setLoginType = function(type) {
+            currentLoginType = type;
+            
+            // Update tab styling
+            const employeeTab = document.getElementById('employeeTab');
+            const customerTab = document.getElementById('customerTab');
+            const employeeForm = document.getElementById('employeeForm');
+            const customerForm = document.getElementById('customerForm');
+
+            if (type === 'employee') {
+                employeeTab.classList.add('border-primary-orange', 'bg-primary-orange/5');
+                customerTab.classList.remove('border-primary-orange', 'bg-primary-orange/5');
+                employeeForm.classList.remove('hidden');
+                customerForm.classList.add('hidden');
+            } else {
+                customerTab.classList.add('border-primary-orange', 'bg-primary-orange/5');
+                employeeTab.classList.remove('border-primary-orange', 'bg-primary-orange/5');
+                customerForm.classList.remove('hidden');
+                employeeForm.classList.add('hidden');
+            }
+        };
+
+        // Navigation Functions
+        window.scrollToSection = function(sectionId) {
+            const element = document.getElementById(sectionId);
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth' });
+            }
+        };
+
+        window.toggleMobileMenu = function() {
+            // TODO: Implement mobile menu toggle
+            console.log('Mobile menu toggle');
+        };
+
+        // Authentication Functions
+        window.handleEmployeeLogin = function(event) {
+            // TODO: Implement employee login with Active Directory
+            console.log('Employee login attempt');
+            // Simulate successful login
+            setTimeout(() => {
+                showEmployeeDashboard();
+                closeLoginModal();
+            }, 1000);
+        };
+
+        window.handleCustomerLogin = function(event) {
+            // TODO: Implement customer login with Zammad
+            console.log('Customer login attempt');
+            // Simulate successful login
+            setTimeout(() => {
+                showCustomerDashboard();
+                closeLoginModal();
+            }, 1000);
+        };
+
+        window.logout = function() {
+            // TODO: Implement logout functionality
+            console.log('Logout');
+            showLandingPage();
+        };
+
+        // Dashboard Functions
+        function showLandingPage() {
+            document.getElementById('employeeDashboard').classList.add('hidden');
+            document.getElementById('customerDashboard').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            currentView = 'landing';
+        }
+
+        function showEmployeeDashboard() {
+            document.getElementById('employeeDashboard').classList.remove('hidden');
+            document.getElementById('customerDashboard').classList.add('hidden');
+            document.body.style.overflow = 'hidden';
+            currentView = 'employee';
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        function showCustomerDashboard() {
+            document.getElementById('customerDashboard').classList.remove('hidden');
+            document.getElementById('employeeDashboard').classList.add('hidden');
+            document.body.style.overflow = 'hidden';
+            currentView = 'customer';
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Application Functions
+        window.openZammadWindow = function() {
+            // TODO: Open Zammad in new window
+            const zammadUrl = 'http://zammad.star.ca:8080/';
+            window.open(zammadUrl, '_blank');
+        };
+
+        window.openZammadCustomerPortal = function() {
+            // TODO: Open Zammad customer portal
+            const customerPortalUrl = 'http://zammad.star.ca:8080/customer';
+            window.open(customerPortalUrl, '_blank');
+        };
+
+        window.refreshTickets = function() {
+            // TODO: Refresh ticket data using zammadService
+            console.log('Refreshing tickets...');
+        };
+
+        // Contact Form Functions
+        window.handleContactSubmit = function(event) {
+            // TODO: Implement contact form submission with Zammad ticket creation
+            console.log('Contact form submission');
+            // Simulate form submission
+            setTimeout(() => {
+                alert('Thank you for your message! We\'ll get back to you soon. Ticket #12347 has been created.');
+            }, 1000);
+        };
+
+        // Event Listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // Close modal on outside click
+            document.getElementById('loginModal').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeLoginModal();
+                }
+            });
+
+            // Handle form submissions
+            document.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const form = e.target;
+                
+                if (form.closest('#employeeForm')) {
+                    handleEmployeeLogin(e);
+                } else if (form.closest('#customerForm')) {
+                    handleCustomerLogin(e);
+                } else if (form.closest('#contact form')) {
+                    handleContactSubmit(e);
+                }
+            });
+
+            // Handle escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeLoginModal();
+                }
+            });
+
+            // Smooth scrolling for navigation links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    scrollToSection(targetId);
+                });
+            });
+        });
+
+        // Expose functions globally
+        window.STAR = {
+            openLoginModal,
+            closeLoginModal,
+            setLoginType,
+            scrollToSection,
+            logout,
+            showLandingPage,
+            showEmployeeDashboard,
+            showCustomerDashboard
+        };
+    })();
+    </script>
+</body>
+</html>

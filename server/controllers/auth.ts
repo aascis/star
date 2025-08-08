@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { storage } from '../storage';
 import { employeeLoginSchema, customerLoginSchema } from '@shared/schema';
+import * as argon2 from 'argon2';
 
 declare module 'express-session' {
   interface SessionData {
@@ -76,19 +77,29 @@ export async function customerLogin(req: Request, res: Response) {
   try {
     const loginData = customerLoginSchema.parse(req.body);
     
-    // Find customer by email
-    const user = await storage.getUserByEmail(loginData.email);
+    // Find customer by email with password from Zammad database
+    const userWithPassword = await storage.getUserByEmailWithPassword(loginData.email);
     
-    if (!user) {
+    if (!userWithPassword) {
       return res.status(401).json({ 
         success: false, 
         message: 'Invalid email or password' 
       });
     }
     
-    // TODO: Implement proper password verification
-    // For now, simulate password check
-    if (loginData.password !== 'password') {
+    // Verify password using Argon2
+    let passwordValid = false;
+    try {
+      passwordValid = await argon2.verify(userWithPassword.password, loginData.password);
+    } catch (error) {
+      console.error('Password verification error:', error);
+      return res.status(401).json({ 
+        success: false, 
+        message: 'Invalid email or password' 
+      });
+    }
+    
+    if (!passwordValid) {
       return res.status(401).json({ 
         success: false, 
         message: 'Invalid email or password' 
@@ -96,16 +107,11 @@ export async function customerLogin(req: Request, res: Response) {
     }
     
     // Create session
-    const session = await storage.createSession(user.id);
+    const session = await storage.createSession(userWithPassword.id);
     
-    // Store in session
-    req.session.user = {
-      id: user.id,
-      email: user.email,
-      fullName: user.fullName,
-      role: user.role,
-      companyName: user.companyName
-    };
+    // Store in session (without password)
+    const { password, ...userWithoutPassword } = userWithPassword;
+    req.session.user = userWithoutPassword;
     
     res.json({ 
       success: true, 
@@ -123,33 +129,57 @@ export async function customerLogin(req: Request, res: Response) {
 
 export async function logout(req: Request, res: Response) {
   try {
-    // Clear session
+    // Clear session data
+    req.session.user = undefined;
+    req.session.adUser = undefined;
+    
+    // Destroy session
     req.session.destroy((err) => {
       if (err) {
         console.error('Session destruction error:', err);
-        return res.status(500).json({ success: false, message: 'Logout failed' });
       }
-      
-      res.clearCookie('connect.sid');
-      res.json({ success: true, message: 'Logged out successfully' });
+    });
+    
+    res.json({ 
+      success: true, 
+      message: 'Logged out successfully' 
     });
   } catch (error: any) {
     console.error('Logout error:', error);
-    res.status(500).json({ success: false, message: 'Logout failed' });
+    res.status(500).json({ 
+      success: false, 
+      message: 'Logout failed' 
+    });
   }
 }
 
-export async function getCurrentUser(req: Request, res: Response) {
+export async function getMe(req: Request, res: Response) {
   try {
     if (req.session.user) {
-      res.json({ success: true, user: req.session.user, type: 'customer' });
-    } else if (req.session.adUser) {
-      res.json({ success: true, user: req.session.adUser, type: 'employee' });
-    } else {
-      res.status(401).json({ success: false, message: 'Not authenticated' });
+      return res.json({ 
+        success: true, 
+        user: req.session.user,
+        type: 'customer'
+      });
     }
+    
+    if (req.session.adUser) {
+      return res.json({ 
+        success: true, 
+        user: req.session.adUser,
+        type: 'employee'
+      });
+    }
+    
+    res.status(401).json({ 
+      success: false, 
+      message: 'Not authenticated' 
+    });
   } catch (error: any) {
-    console.error('Get current user error:', error);
-    res.status(500).json({ success: false, message: 'Failed to get user info' });
+    console.error('Get me error:', error);
+    res.status(500).json({ 
+      success: false, 
+      message: 'Authentication check failed' 
+    });
   }
 }

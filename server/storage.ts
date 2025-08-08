@@ -15,11 +15,23 @@ import {
   type InsertApplicationLink
 } from "@shared/schema";
 import { randomUUID } from "crypto";
+import * as argon2 from 'argon2';
+import { Pool } from 'pg';
+
+// Add database connection
+const pool = new Pool({
+  host: process.env.PGHOST,
+  port: parseInt(process.env.PGPORT || '5432'),
+  user: process.env.PGUSER,
+  password: process.env.PGPASSWORD,
+  database: process.env.PGDATABASE,
+});
 
 export interface IStorage {
   // User operations
   getUser(id: number): Promise<User | undefined>;
   getUserByEmail(email: string): Promise<User | undefined>;
+  getUserByEmailWithPassword(email: string): Promise<User & { password: string } | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined>;
 
@@ -162,13 +174,37 @@ export class MemStorage implements IStorage {
     return Array.from(this.users.values()).find(user => user.email === email);
   }
 
+  async getUserByEmailWithPassword(email: string): Promise<User & { password: string } | undefined> {
+    try {
+      const result = await pool.query(
+        'SELECT id, login as email, email, firstname, lastname, password, active FROM users WHERE email = $1 AND active = true',
+        [email]
+      );
+      
+      if (result.rows.length === 0) {
+        return undefined;
+      }
+      
+      const row = result.rows[0];
+      return {
+        id: row.id,
+        email: row.email,
+        fullName: `${row.firstname} ${row.lastname}`,
+        role: 'customer',
+        companyName: '',
+        password: row.password
+      };
+    } catch (error) {
+      console.error('Error fetching user with password:', error);
+      return undefined;
+    }
+  }
+
   async createUser(insertUser: InsertUser): Promise<User> {
     const id = this.currentUserId++;
     const user: User = {
-      ...insertUser,
       id,
-      createdAt: new Date(),
-      updatedAt: new Date()
+      ...insertUser
     };
     this.users.set(id, user);
     return user;
@@ -176,12 +212,11 @@ export class MemStorage implements IStorage {
 
   async updateUser(id: number, updates: Partial<InsertUser>): Promise<User | undefined> {
     const user = this.users.get(id);
-    if (user) {
-      const updatedUser = { ...user, ...updates, updatedAt: new Date() };
-      this.users.set(id, updatedUser);
-      return updatedUser;
-    }
-    return undefined;
+    if (!user) return undefined;
+    
+    const updatedUser = { ...user, ...updates };
+    this.users.set(id, updatedUser);
+    return updatedUser;
   }
 
   async getADUser(id: number): Promise<ADUser | undefined> {
@@ -192,47 +227,40 @@ export class MemStorage implements IStorage {
     return Array.from(this.adUsers.values()).find(user => user.username === username);
   }
 
-  async createADUser(insertUser: InsertADUser): Promise<ADUser> {
+  async createADUser(insertADUser: InsertADUser): Promise<ADUser> {
     const id = this.currentADUserId++;
-    const user: ADUser = {
-      ...insertUser,
+    const adUser: ADUser = {
       id,
-      createdAt: new Date(),
-      updatedAt: new Date()
+      lastLogin: new Date(),
+      ...insertADUser
     };
-    this.adUsers.set(id, user);
-    return user;
+    this.adUsers.set(id, adUser);
+    return adUser;
   }
 
   async updateADUserLastLogin(id: number): Promise<void> {
     const user = this.adUsers.get(id);
     if (user) {
-      const updatedUser = { ...user, lastLogin: new Date() };
-      this.adUsers.set(id, updatedUser);
+      user.lastLogin = new Date();
+      this.adUsers.set(id, user);
     }
   }
 
   async createSession(userId?: number, adUserId?: number, expiresAt?: Date): Promise<Session> {
-    const sessionId = randomUUID();
+    const id = randomUUID();
     const session: Session = {
-      id: sessionId,
-      userId: userId || null,
-      adUserId: adUserId || null,
-      expiresAt: expiresAt || new Date(Date.now() + 24 * 60 * 60 * 1000) // 24 hours
+      id,
+      userId,
+      adUserId,
+      expiresAt: expiresAt || new Date(Date.now() + 24 * 60 * 60 * 1000), // 24 hours
+      createdAt: new Date()
     };
-    this.sessions.set(sessionId, session);
+    this.sessions.set(id, session);
     return session;
   }
 
   async getSession(sessionId: string): Promise<Session | undefined> {
-    const session = this.sessions.get(sessionId);
-    if (session && session.expiresAt > new Date()) {
-      return session;
-    }
-    if (session) {
-      this.sessions.delete(sessionId);
-    }
-    return undefined;
+    return this.sessions.get(sessionId);
   }
 
   async deleteSession(sessionId: string): Promise<void> {
@@ -241,10 +269,9 @@ export class MemStorage implements IStorage {
 
   async deleteExpiredSessions(): Promise<void> {
     const now = new Date();
-    const entries = Array.from(this.sessions.entries());
-    for (const [sessionId, session] of entries) {
-      if (session.expiresAt <= now) {
-        this.sessions.delete(sessionId);
+    for (const [id, session] of this.sessions.entries()) {
+      if (session.expiresAt < now) {
+        this.sessions.delete(id);
       }
     }
   }
@@ -264,11 +291,10 @@ export class MemStorage implements IStorage {
   async createTicket(insertTicket: InsertTicket): Promise<Ticket> {
     const id = this.currentTicketId++;
     const ticket: Ticket = {
-      ...insertTicket,
       id,
       createdAt: new Date(),
       updatedAt: new Date(),
-      lastUpdated: new Date()
+      ...insertTicket
     };
     this.tickets.set(id, ticket);
     return ticket;
@@ -276,36 +302,34 @@ export class MemStorage implements IStorage {
 
   async updateTicket(id: number, updates: Partial<InsertTicket>): Promise<Ticket | undefined> {
     const ticket = this.tickets.get(id);
-    if (ticket) {
-      const updatedTicket = { 
-        ...ticket, 
-        ...updates, 
-        updatedAt: new Date(),
-        lastUpdated: new Date()
-      };
-      this.tickets.set(id, updatedTicket);
-      return updatedTicket;
-    }
-    return undefined;
+    if (!ticket) return undefined;
+    
+    const updatedTicket = { 
+      ...ticket, 
+      ...updates, 
+      updatedAt: new Date() 
+    };
+    this.tickets.set(id, updatedTicket);
+    return updatedTicket;
   }
 
   async getApplicationLinks(): Promise<ApplicationLink[]> {
     return Array.from(this.applicationLinks.values())
-      .filter(link => link.isActive)
-      .sort((a, b) => a.order - b.order);
+      .filter(app => app.isActive)
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   }
 
   async getApplicationLinksByRole(role: string): Promise<ApplicationLink[]> {
     return Array.from(this.applicationLinks.values())
-      .filter(link => link.isActive && link.requiredRoles?.includes(role))
-      .sort((a, b) => a.order - b.order);
+      .filter(app => app.isActive && app.requiredRoles.includes(role))
+      .sort((a, b) => (a.order || 0) - (b.order || 0));
   }
 
   async createApplicationLink(insertLink: InsertApplicationLink): Promise<ApplicationLink> {
     const id = this.currentApplicationLinkId++;
     const link: ApplicationLink = {
-      ...insertLink,
-      id
+      id,
+      ...insertLink
     };
     this.applicationLinks.set(id, link);
     return link;
